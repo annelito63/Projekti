@@ -3,6 +3,7 @@ package ohjelmistoprojekti.projekti.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -54,11 +55,21 @@ public class LippuController {
     @PatchMapping("/{id}")
     public ResponseEntity<LippuDto> merkitseKaytetyksi(
             @PathVariable Long id,
-            @RequestBody LippuRequest request) {
+            @RequestBody LippuRequest request,
+            Authentication authentication) {
 
         Lippu lippu = lippuRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Lippua ei löytynyt"));
+
+        boolean asiakas = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_VERKKOKAUPAN_ASIAKAS"));
+        if (asiakas && (!request.kaytetty()
+                || lippu.getMyynti() == null
+                || lippu.getMyynti().getKayttaja() == null
+                || !authentication.getName().equalsIgnoreCase(lippu.getMyynti().getKayttaja().getSahkoposti()))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lippua ei löytynyt");
+        }
 
         lippu.setKaytetty(request.kaytetty());
 

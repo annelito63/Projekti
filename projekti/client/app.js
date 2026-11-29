@@ -6,7 +6,8 @@ const state = {
   quantities: {},
   credentials: null,
   role: null,
-  authMode: "login"
+  authMode: "login",
+  tickets: []
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -18,6 +19,8 @@ const orderEmpty = $("#order-empty");
 const orderTotal = $("#order-total");
 const checkoutButton = $("#checkout-button");
 const purchaseStatus = $("#purchase-status");
+const ticketList = $("#ticket-list");
+const ticketsStatus = $("#tickets-status");
 
 function price(value) {
   return new Intl.NumberFormat("fi-FI", { style: "currency", currency: "EUR" })
@@ -282,6 +285,7 @@ async function authenticate(email, password) {
     state.role = user.rooli;
     $("#admin-panel").hidden = state.role !== "YLLAPITAJA";
     checkoutButton.hidden = state.role !== "VERKKOKAUPAN_ASIAKAS";
+    $("#tickets-button").hidden = state.role !== "VERKKOKAUPAN_ASIAKAS";
     $("#account-button").textContent = state.role === "YLLAPITAJA" ? "Kirjaudu ulos (ylläpito)" : "Kirjaudu ulos";
     renderEvent();
   } catch (error) {
@@ -340,6 +344,9 @@ async function checkout() {
     const codes = (sale?.liput || []).map((ticket) => ticket.koodi).filter(Boolean);
     $("#success-message").textContent = `${state.event.nimi}: ${price(total)}. Liput: ${codes.join(", ") || "ei palautettuja lippukoodeja"}. Maksua ei käsitelty.`;
     $("#success-dialog").showModal();
+    if (Array.isArray(sale?.liput)) {
+      state.tickets.push(...sale.liput.map((ticket) => ({ ...ticket, tapahtuma: sale.tapahtuma || state.event })));
+    }
     for (const id of Object.keys(state.quantities)) state.quantities[id] = 0;
     renderTicketTypes();
     purchaseStatus.textContent = "";
@@ -349,6 +356,109 @@ async function checkout() {
   } finally {
     updateTotal();
   }
+}
+
+function renderTickets() {
+  ticketList.replaceChildren();
+  if (!state.tickets.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Et ole vielä ostanut lippuja.";
+    ticketList.append(empty);
+    return;
+  }
+
+  for (const ticket of state.tickets) {
+    const card = document.createElement("article");
+    card.className = "ticket-card";
+    if (ticket.kaytetty) card.classList.add("is-used");
+
+    const event = ticket.tapahtuma || {};
+    const heading = document.createElement("h2");
+    heading.textContent = event.nimi || ticket.kuvaus || "Tapahtumalippu";
+    const details = document.createElement("p");
+    details.textContent = [event.kaupunki, date(event.aika), price(ticket.hinta)]
+      .filter(Boolean)
+      .join(" · ");
+
+    const code = document.createElement("p");
+    code.className = "ticket-code";
+    code.textContent = `Lipun tunniste: ${ticket.koodi || ticket.id}`;
+
+    card.append(heading, details, code);
+    if (ticket.koodi) {
+      const qr = document.createElement("img");
+      qr.className = "ticket-qr";
+      qr.alt = `QR-koodi lipulle ${ticket.koodi}`;
+      qr.src = `/qr?value=${encodeURIComponent(ticket.koodi)}`;
+      qr.addEventListener("error", () => {
+        qr.replaceWith(document.createTextNode("QR-koodin luominen epäonnistui."));
+      }, { once: true });
+      card.append(qr);
+    }
+
+    const status = document.createElement("p");
+    status.className = "ticket-status";
+    status.setAttribute("role", "status");
+    const useButton = document.createElement("button");
+    useButton.type = "button";
+    useButton.textContent = ticket.kaytetty ? "Lippu käytetty" : "Käytä lippu";
+    useButton.disabled = ticket.kaytetty || !ticket.id;
+    useButton.addEventListener("click", () => useTicket(ticket, useButton, status));
+    card.append(useButton, status);
+    ticketList.append(card);
+  }
+}
+
+async function loadTickets() {
+  ticketsStatus.classList.remove("is-error");
+  ticketsStatus.textContent = "Haetaan lippuja…";
+  ticketList.replaceChildren();
+  try {
+    const sales = await request("/myynnit", { auth: true });
+    if (!Array.isArray(sales)) throw new Error("Lippuja ei voitu näyttää.");
+    state.tickets = sales.flatMap((sale) =>
+      (Array.isArray(sale.liput) ? sale.liput : [])
+        .map((ticket) => ({ ...ticket, tapahtuma: sale.tapahtuma }))
+    );
+    ticketsStatus.textContent = "";
+    renderTickets();
+  } catch (error) {
+    ticketsStatus.textContent = error.message;
+    ticketsStatus.classList.add("is-error");
+  }
+}
+
+async function useTicket(ticket, button, status) {
+  button.disabled = true;
+  status.classList.remove("is-error");
+  status.textContent = "Merkitään lippua käytetyksi…";
+  try {
+    const usedTicket = await request(`/ticket/${encodeURIComponent(ticket.id)}`, {
+      method: "PATCH",
+      auth: true,
+      body: { kaytetty: true }
+    });
+    if (usedTicket?.kaytetty !== true) {
+      throw new Error("Palvelin ei vahvistanut lipun käyttämistä.");
+    }
+    ticket.kaytetty = true;
+    renderTickets();
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add("is-error");
+    button.disabled = false;
+  }
+}
+
+function showTickets() {
+  $("#shop-section").hidden = true;
+  $("#tickets-section").hidden = false;
+  loadTickets();
+}
+
+function showShop() {
+  $("#tickets-section").hidden = true;
+  $("#shop-section").hidden = false;
 }
 
 async function createEvent(event) {
@@ -419,11 +529,16 @@ $("#account-button").addEventListener("click", () => {
   }
   state.credentials = null;
   state.role = null;
+  state.tickets = [];
   $("#admin-panel").hidden = true;
   checkoutButton.hidden = false;
+  $("#tickets-button").hidden = true;
   $("#account-button").textContent = "Kirjaudu";
+  showShop();
   renderEvent();
 });
+$("#tickets-button").addEventListener("click", showTickets);
+$("#back-to-shop").addEventListener("click", showShop);
 checkoutButton.addEventListener("click", checkout);
 $("#auth-form").addEventListener("submit", submitAuth);
 $("#event-form").addEventListener("submit", createEvent);

@@ -43,7 +43,12 @@ node server.js
 
 Client hakee tapahtumat reitistä `GET /tapahtumat`, lipputyypit reitistä
 `GET /tapahtumat/{id}/lipputyypit` ja tallentaa ostot reitillä `POST /myynnit`.
-Ostaminen vaatii asiakastilin. Kirjautumistunnuksia säilytetään vain sivun
+Asiakas näkee omat ostetut lippunsa reitin `GET /myynnit` kautta ja voi merkitä
+oman lippunsa käytetyksi reitillä `PATCH /ticket/{id}` pyynnön rungolla
+`{"kaytetty":true}`. Omat liput -näkymä
+näyttää lipun yksilöllisestä koodista muodostetun QR-koodin, jonka
+clientin Node-palvelin luo `qrcode`-paketilla. Ostaminen ja omien lippujen
+näyttäminen vaativat asiakastilin. Kirjautumistunnuksia säilytetään vain sivun
 muistissa, ei selaimen pysyvässä tallennustilassa.
 
 ## Julkaisu
@@ -57,5 +62,7 @@ pelkkä staattinen tiedostojulkaisu ei suorita `server.js`-välityspalvelinta.
 ## MVP:n rajaus
 
 Korttimaksua tai tulostettavaa lippua ei vielä toteuteta tässä asiakasnäkymässä.
+Omat liput -näkymä näyttää ostetut liput QR-koodeineen ja mahdollistaa lipun
+merkitsemisen käytetyksi.
 Jos palvelun tapahtumalistauksen tai lipputyyppien haku epäonnistuu, käyttöliittymä
 näyttää virheen eikä näytä esimerkkitietoja ostettavina lippuina.

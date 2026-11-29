@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const QRCode = require("qrcode");
 
 const root = __dirname;
 const apiOrigin = process.env.API_ORIGIN || "https://lippupalvelu-uons.onrender.com";
@@ -53,8 +54,43 @@ async function proxyApi(request, response) {
   }
 }
 
+async function serveQr(request, response, url) {
+  const value = url.searchParams.get("value");
+  if (!value || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
+    replyError(response, 400, "Virheellinen lipun koodi.");
+    return;
+  }
+
+  try {
+    const image = await QRCode.toBuffer(value, {
+      errorCorrectionLevel: "M",
+      margin: 2,
+      type: "png",
+      width: 256
+    });
+    response.writeHead(200, {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "image/png"
+    });
+    response.end(image);
+  } catch (error) {
+    console.error("QR code generation failed:", error.message);
+    replyError(response, 500, "QR-koodin luominen epäonnistui.");
+  }
+}
+
 http.createServer((request, response) => {
-  const pathname = new URL(request.url, "http://localhost").pathname;
+  const url = new URL(request.url, "http://localhost");
+  const pathname = url.pathname;
+  if (pathname === "/qr") {
+    if (request.method !== "GET") {
+      replyError(response, 405, "Metodia ei tueta.");
+      return;
+    }
+    serveQr(request, response, url);
+    return;
+  }
+
   if (pathname.startsWith("/api/")) {
     proxyApi(request, response);
     return;

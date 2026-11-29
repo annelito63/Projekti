@@ -239,6 +239,54 @@ class MyyntitapahtumaControllerTest {
     }
 
     @Test
+    void asiakasVoiKayttaaVainOmanLippunsa() throws Exception {
+        Kayttaja asiakas = new Kayttaja();
+        asiakas.setNimi("Testiasiakas");
+        asiakas.setSahkoposti("asiakas@example.test");
+        asiakas.setSalasanaHash(passwordEncoder.encode("Testisalasana123"));
+        asiakas.setRooli(Rooli.VERKKOKAUPAN_ASIAKAS);
+        asiakas = kayttajaRepository.save(asiakas);
+
+        mockMvc.perform(post("/myynnit")
+                .with(user(asiakas.getSahkoposti()).roles("VERKKOKAUPAN_ASIAKAS"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"tapahtumaId\":" + tapahtumaId
+                        + ",\"rivit\":[{\"lipputyyppiId\":" + lipputyyppiId + ",\"maara\":1}]}"))
+                .andExpect(status().isCreated());
+
+        Lippu lippu = lippuRepository.findByHinta(20.0).get(0);
+        long lippuId = lippu.getId();
+
+        mockMvc.perform(get("/myynnit")
+                .with(user(asiakas.getSahkoposti()).roles("VERKKOKAUPAN_ASIAKAS")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].tapahtuma.nimi").value("Testitapahtuma"))
+                .andExpect(jsonPath("$[0].liput[0].id").value(lippuId))
+                .andExpect(jsonPath("$[0].liput[0].koodi").isString())
+                .andExpect(jsonPath("$[0].liput[0].kaytetty").value(false));
+
+        mockMvc.perform(patch("/ticket/{id}", lippuId)
+                .with(user("toinen@example.test").roles("VERKKOKAUPAN_ASIAKAS"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kaytetty\":true}"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(patch("/ticket/{id}", lippuId)
+                .with(user(asiakas.getSahkoposti()).roles("VERKKOKAUPAN_ASIAKAS"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kaytetty\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kaytetty").value(true));
+
+        assertEquals(true, lippuRepository.findById(lippuId).orElseThrow().isKaytetty());
+
+        mockMvc.perform(get("/myynnit")
+                .with(user(asiakas.getSahkoposti()).roles("VERKKOKAUPAN_ASIAKAS")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].liput[0].kaytetty").value(true));
+    }
+
+    @Test
     void myyntiEiVoiYlittaaTapahtumanLippukapasiteettia() throws Exception {
         Tapahtuma tapahtuma = tapahtumaRepository.findById(tapahtumaId).orElseThrow();
         tapahtuma.setMaara(1);
