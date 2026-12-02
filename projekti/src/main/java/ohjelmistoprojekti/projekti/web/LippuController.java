@@ -11,16 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
 
-import ohjelmistoprojekti.projekti.model.Kayttaja;
-import ohjelmistoprojekti.projekti.model.KayttajaRepository;
 import ohjelmistoprojekti.projekti.model.Lippu;
 import ohjelmistoprojekti.projekti.model.LippuRepository;
-import ohjelmistoprojekti.projekti.model.Myyntitapahtuma;
-import ohjelmistoprojekti.projekti.model.MyyntitapahtumaRepository;
 import ohjelmistoprojekti.projekti.web.dto.LippuDto;
 import ohjelmistoprojekti.projekti.web.dto.LippuRequest;
 
@@ -30,17 +23,11 @@ import ohjelmistoprojekti.projekti.web.dto.LippuRequest;
 public class LippuController {
 
         private final LippuRepository lippuRepository;
-        private final KayttajaRepository kayttajaRepository;
-        private final MyyntitapahtumaRepository myyntitapahtumaRepository;
 
-        public LippuController(
-                        LippuRepository lippuRepository,
-                        KayttajaRepository kayttajaRepository,
-                        MyyntitapahtumaRepository myyntitapahtumaRepository) {
+
+        public LippuController(LippuRepository lippuRepository) {
 
                 this.lippuRepository = lippuRepository;
-                this.kayttajaRepository = kayttajaRepository;
-                this.myyntitapahtumaRepository = myyntitapahtumaRepository;
         }
 
         @GetMapping("/ticket")
@@ -89,35 +76,6 @@ public class LippuController {
                 return ResponseEntity.ok(dto);
         }
 
-        @GetMapping("/omat")
-        public ResponseEntity<List<LippuDto>> haeOmatLiput(Principal principal) {
-
-                Kayttaja kayttaja = kayttajaRepository
-                                .findBySahkopostiIgnoreCase(principal.getName())
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND,
-                                                "Käyttäjää ei löytynyt"));
-
-                List<Myyntitapahtuma> myynnit = myyntitapahtumaRepository.findByKayttaja(kayttaja);
-
-                List<LippuDto> liput = new ArrayList<>();
-
-                for (Myyntitapahtuma myynti : myynnit) {
-
-                        for (Lippu lippu : myynti.getLiput()) {
-
-                                liput.add(new LippuDto(
-                                                lippu.getId(),
-                                                lippu.getTapahtumaid(),
-                                                lippu.getKoodi(),
-                                                lippu.getKuvaus(),
-                                                lippu.getHinta(),
-                                                lippu.getLipputyyppi(),
-                                                lippu.isKaytetty()));
-                        }
-                }
-
-                return ResponseEntity.ok(liput);
-        }
+       
 
 }
