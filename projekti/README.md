@@ -96,6 +96,21 @@ Käyttötapaus:
     - Käyttäjälle näytetään vahvistusviesti
     - Virheilmoitus näytetään, jos merkintä ei onnistu
 
+**Asiakas**
+-Asiakkaana haluan ostaa lipun tapahtumaan, jotta voin osallistua tapahtumaan.
+    - Asiakas voi valita haluamansa tapahtuman
+    - Asiakas näkee tapahtumalle saatavilla olevat lipputyypit ja niiden hinnat
+    - Asiakas voi valita haluamansa lipputyypin
+    - Lippu luodaan järjestelmään
+    - Lippua ei voi ostaa, jos tapahtuma on loppuunmyyty
+    - Ostotapahtuma tallentuu järjestelmään
+
+- Asiakkaana haluan tarkastella ostamiani lippuja, jotta voin nähdä tulevat tapahtumani ja käyttää lippuja tapahtumaan saapuessani.
+    - Asiakas voi nähdä listan kaikista ostamistaan lipuista
+    - Jokaisesta lipusta näytetään tapahtuman nimi, päivämäärä, kellonaika ja lipputyyppi.
+    - Lipun yksilöllinen tunniste tai viivakoodi on nähtävissä.
+    - Asiakas näkee vain omat lippunsa.
+
 ### Käyttöliittymä
 
 **Myynti**
