@@ -8,4 +8,6 @@ public interface MyyntiriviRepository extends CrudRepository<Myyntirivi, Long> {
     List<Myyntirivi> findByMyynti(Myyntitapahtuma myynti);
 
     List<Myyntirivi> findByLipputyyppi(Lipputyyppi lipputyyppi);
+
+   
 }

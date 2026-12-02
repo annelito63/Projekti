@@ -42,19 +42,74 @@ Käyttötapaus:
 
 **Ylläpitäjä**
 - Ylläpitäjänä haluan luoda uuden tapahtuman, jotta sille voidaan alkaa myydä lippuja.
+    - Ylläpitäjä voi syöttää tapahtuman tiedot
+    - Tapahtuma tallentuu tietokantaan
+    - Tapahtuma näkyy listauksessa
+    - Jos pakollisia kenttiä ei ole täytetty, tapahtumaa ei tallenneta ja näytetään virheilmoitus
+
 - Ylläpitäjänä haluan määritellä tapahtumalle lipputyypit ja niiden hinnat, jotta myyjä voi myydä oikean tyyppisiä lippuja.
+    - Tapahtumille voi lisätä erilaisia lipputyyppejä
+    - Eri lipputyypeille voidaan määrittää nimi ja hinta
+    - Tyypit koskevat tarkoitettua tapahtumaa
+    - Eri lipputyypit ovat näkyvissä myyntinäkymässä
+
 - Ylläpitäjänä haluan asettaa tapahtumalle myytävien lippujen enimmäismäärän, jotta lippuja ei myydä yli kapasiteetin.
+    - Ylläpitäjä voi määrittää tapahtumalle lippujen enimmäismäärän tapahtumaa luodessaan tai muokatessaan
+    - Järjestelmä tallentaa asetetun enimmäismäärän tapahtuman tietoihin
+    - Järjestelmä seuraa myytyjen lippujen määrää reaaliaikaisesti
+    - Lipun myynti estetään, kun enimmäismäärä on saavutettu
+
 - Ylläpitäjänä haluan nähdä myyntiraportin tapahtumakohtaisesti, jotta voin seurata myynnin etenemistä.
+    - Järjestäjä näkee tapahtumakohtaisen myytyjen lippujen määrän
+    - Järjestäjä näkee myynnin yhteissumman
+    - Tiedot päivittyvät uusien myyntien jälkeen
+    - Myyntitiedot ovat nähtävissä vain valtuutetuille käyttäjille
 
 **Myyjä**
 - Myyjänä haluan valita tapahtuman ja lipputyypin, jotta voin myydä asiakkaalle oikean lipun.
-- Myyjänä haluan syöttää myytävien lippujen määrän, jotta järjestelmä laskee summan automaattisesti.
-- Myyjänä haluan tulostaa myydyt liput, jotta asiakas saa fyysisen lipun mukaansa.
-- Myyjänä haluan, että jokainen lippu on yksilöity omalla koodillaan, jotta lippuja ei voida käyttää useaan kertaan.
+    - Mahdollisuus hakea tapahtumia
+    - Lipputyypit selkeästi merkittynä 
 
-**Ovella tarkastava henkilö**
-- Ovella tarkastavana henkilönä haluan syöttää tai skannata lipun koodin, jotta voin tarkistaa lipun kelpoisuuden nopeasti.
-- Ovella tarkastavana henkilönä haluan, että käytetty lippu merkitään järjestelmään käytetyksi, jotta samaa lippua ei voida käyttää uudelleen.
+- Myyjänä haluan syöttää myytävien lippujen määrän, jotta järjestelmä laskee summan automaattisesti.
+    - Käyttöliittymässä mahdollisuus myydä monta lippua samanaikaisesti, myös eri lipputyyppejä
+
+- Myyjänä haluan, että jokainen lippu on yksilöity omalla koodillaan, jotta lippuja ei voida käyttää useaan kertaan.
+    - Lipulla on koodi, joka luodaan lippua myytäessä
+    - Järjestelmä näyttää lipun tilan
+    - Käytettyä lippua ei voi merkitä uudelleen käyttämättömäksi
+
+- Myyjänä haluan voida tarkastella yksittäisen lipun tietoja, jotta voin ratkaista asiakkaiden lipputoimituksiin liittyvät ongelmat.
+    - Lipun tietojen hakeminen koodilla
+
+**Lipun tarkastaja**
+- Lipun tarkastavana henkilönä haluan syöttää tai skannata lipun koodin, jotta voin tarkistaa lipun kelpoisuuden nopeasti.
+    - Käyttäjä syöttää lipun koodin tai lukee QR-koodin
+    - Järjestelmä hakee lipun tiedot
+    - Lipun koodi, hinta, kuvaus ja tila näytetään
+    - Virheilmoitus näytetään, jos lippua ei löydy
+
+- Lipun tarkastavana henkilönä haluan nähdä onko lippu jo käytetty, jotta voin estää saman lipun uudelleenkäytön
+    - Lipun tiedoista näkyy tila (käytetty/käyttämätön)
+
+- Lipun tarkastavana henkilönä haluan, että käytetty lippu merkitään järjestelmään käytetyksi, jotta samaa lippua ei voida käyttää uudelleen.
+    - Käyttämätön lippu voidaan merkitä käytetyksi
+    - Käyttäjälle näytetään vahvistusviesti
+    - Virheilmoitus näytetään, jos merkintä ei onnistu
+
+**Asiakas**
+-Asiakkaana haluan ostaa lipun tapahtumaan, jotta voin osallistua tapahtumaan.
+    - Asiakas voi valita haluamansa tapahtuman
+    - Asiakas näkee tapahtumalle saatavilla olevat lipputyypit ja niiden hinnat
+    - Asiakas voi valita haluamansa lipputyypin
+    - Lippu luodaan järjestelmään
+    - Lippua ei voi ostaa, jos tapahtuma on loppuunmyyty
+    - Ostotapahtuma tallentuu järjestelmään
+
+- Asiakkaana haluan tarkastella ostamiani lippuja, jotta voin nähdä tulevat tapahtumani ja käyttää lippuja tapahtumaan saapuessani.
+    - Asiakas voi nähdä listan kaikista ostamistaan lipuista
+    - Jokaisesta lipusta näytetään tapahtuman nimi, päivämäärä, kellonaika ja lipputyyppi.
+    - Lipun yksilöllinen tunniste tai viivakoodi on nähtävissä.
+    - Asiakas näkee vain omat lippunsa.
 
 ### Käyttöliittymä
 
@@ -394,6 +449,7 @@ Tietokannan osoite jätetään tarkoituksella pois, jolloin Spring Boot luo joka
 | `TapahtumaHttpTest` | Tapahtumien onnistuneet toiminnot HTTP:n yli (luonti, päivitys 200, poisto 204) sekä oikeudet: lukeminen julkista, kirjautumaton 401, myyjä 403 |
 | `AuthControllerTest` | Rekisteröinti, kirjautuminen, roolit, asiakkaan omat myynnit ja roolin korotuksen esto |
 | `MyyntitapahtumaControllerTest` | Myynnin luonnin validointi ja virhetilanteet |
+| `LippuControllerTest` | Lipun lukeminen virhetilanteet |
 | `MyyntitapahtumaDtoTest` | Myynnin luonti-DTO:iden kentät, konstruktorit ja setterit |
 | `BootstrapAdminTest` | Bootstrap-ylläpitäjän luonti, BCrypt-tiiviste, kirjautuminen ja uudelleenkäynnistyksen simulointi ilman duplikaattia |
 
