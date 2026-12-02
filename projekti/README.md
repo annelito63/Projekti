@@ -51,10 +51,23 @@ Käyttötapaus:
 - Myyjänä haluan syöttää myytävien lippujen määrän, jotta järjestelmä laskee summan automaattisesti.
 - Myyjänä haluan tulostaa myydyt liput, jotta asiakas saa fyysisen lipun mukaansa.
 - Myyjänä haluan, että jokainen lippu on yksilöity omalla koodillaan, jotta lippuja ei voida käyttää useaan kertaan.
+    - Järjestelmä näyttää lipun tilan
+    - Käytettyä lippua ei voi merkitä uudelleen käyttämättömäksi
 
-**Ovella tarkastava henkilö**
-- Ovella tarkastavana henkilönä haluan syöttää tai skannata lipun koodin, jotta voin tarkistaa lipun kelpoisuuden nopeasti.
-- Ovella tarkastavana henkilönä haluan, että käytetty lippu merkitään järjestelmään käytetyksi, jotta samaa lippua ei voida käyttää uudelleen.
+**Lipun tarkastaja**
+- Lipun tarkastavana henkilönä haluan syöttää tai skannata lipun koodin, jotta voin tarkistaa lipun kelpoisuuden nopeasti.
+    - Käyttäjä syöttää lipun koodin tai lukee QR-koodin
+    - Järjestelmä hakee lipun tiedot
+    - Lipun koodi, hinta, kuvaus ja tila näytetään
+    - Virheilmoitus näytetään, jos lippua ei löydy
+
+- Lipun tarkastavana henkilönä haluan nähdä onko lippu jo käytetty, jotta voin estää saman lipun uudelleenkäytön
+    - Lipun tiedoista näkyy tila (käytetty/käyttämätön)
+
+- Lipun tarkastavana henkilönä haluan, että käytetty lippu merkitään järjestelmään käytetyksi, jotta samaa lippua ei voida käyttää uudelleen.
+    - Käyttämätön lippu voidaan merkitä käytetyksi
+    - Käyttäjälle näytetään vahvistusviesti
+    - Virheilmoitus näytetään, jos merkintä ei onnistu
 
 ### Käyttöliittymä
 
