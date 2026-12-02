@@ -42,17 +42,30 @@ Käyttötapaus:
 
 **Ylläpitäjä**
 - Ylläpitäjänä haluan luoda uuden tapahtuman, jotta sille voidaan alkaa myydä lippuja.
+    - Ylläpitäjä voi syöttää tapahtuman tiedot
+    - Tapahtuma tallentuu tietokantaan
+    - Tapahtuma näkyy listauksessa
+    - Jos pakollisia kenttiä ei ole täytetty, tapahtumaa ei tallenneta ja näytetään virheilmoitus
+
 - Ylläpitäjänä haluan määritellä tapahtumalle lipputyypit ja niiden hinnat, jotta myyjä voi myydä oikean tyyppisiä lippuja.
 - Ylläpitäjänä haluan asettaa tapahtumalle myytävien lippujen enimmäismäärän, jotta lippuja ei myydä yli kapasiteetin.
 - Ylläpitäjänä haluan nähdä myyntiraportin tapahtumakohtaisesti, jotta voin seurata myynnin etenemistä.
 
 **Myyjä**
 - Myyjänä haluan valita tapahtuman ja lipputyypin, jotta voin myydä asiakkaalle oikean lipun.
+    - Mahdollisuus hakea tapahtumia
+    - Lipputyypit selkeästi merkittynä 
+
 - Myyjänä haluan syöttää myytävien lippujen määrän, jotta järjestelmä laskee summan automaattisesti.
-- Myyjänä haluan tulostaa myydyt liput, jotta asiakas saa fyysisen lipun mukaansa.
+    - Käyttöliittymässä mahdollisuus myydä monta lippua samanaikaisesti, myös eri lipputyyppejä
+
 - Myyjänä haluan, että jokainen lippu on yksilöity omalla koodillaan, jotta lippuja ei voida käyttää useaan kertaan.
+    - Lipulla on koodi, joka luodaan lippua myytäessä
     - Järjestelmä näyttää lipun tilan
     - Käytettyä lippua ei voi merkitä uudelleen käyttämättömäksi
+
+- Myyjänä haluan voida tarkastella yksittäisen lipun tietoja, jotta voin ratkaista asiakkaiden lipputoimituksiin liittyvät ongelmat.
+    - Lipun tietojen hakeminen koodilla
 
 **Lipun tarkastaja**
 - Lipun tarkastavana henkilönä haluan syöttää tai skannata lipun koodin, jotta voin tarkistaa lipun kelpoisuuden nopeasti.
