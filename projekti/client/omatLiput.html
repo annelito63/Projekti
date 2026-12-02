@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omat liput</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+
+        .lippu {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .kaytetty {
+            color: red;
+            font-weight: bold;
+        }
+
+        .kayttamaton {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Omat liput</h1>
+
+    <button onclick="haeLiput()">Päivitä liput</button>
+
+    <div id="liput"></div>
+
+    <script>
+
+        async function haeLiput() {
+
+            const container = document.getElementById("liput");
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:8080/ticket/omat",
+                    {
+                        headers: {
+                            Authorization: `Basic ${btoa(email + ":" + password)}`
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Lippujen haku epäonnistui");
+                }
+
+                const liput = await response.json();
+
+                if (liput.length === 0) {
+                    container.innerHTML =
+                        "<p>Et ole ostanut vielä yhtään lippua.</p>";
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                liput.forEach(lippu => {
+
+                    container.innerHTML += `
+                        <div class="lippu">
+
+                            <h3>${lippu.tapahtumaNimi}</h3>
+
+                            <p>
+                                <b>Koodi:</b>
+                                ${lippu.koodi}
+                            </p>
+
+                            <p>
+                                <b>Lipputyyppi:</b>
+                                ${lippu.lipputyyppi}
+                            </p>
+
+                            <p>
+                                <b>Hinta:</b>
+                                ${lippu.hinta} €
+                            </p>
+
+                            <p>
+                                <b>Tapahtuma:</b>
+                                ${lippu.aika}
+                            </p>
+
+                            <p>
+                                <b>Tila:</b>
+                                <span class="${lippu.kaytetty ? 'kaytetty' : 'kayttamaton'}">
+                                    ${lippu.kaytetty ? 'Käytetty' : 'Käyttämätön'}
+                                </span>
+                            </p>
+
+                        </div>
+                    `;
+                });
+
+            } catch (error) {
+
+                container.innerHTML =
+                    `<p style="color:red">${error.message}</p>`;
+            }
+        }
+
+        haeLiput();
+
+    </script>
+
+</body>
+
+</html>
