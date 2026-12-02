@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 /**
  * Yhtenäistää virheiden statuskoodit ja -viestit kaikille REST-controllereille.
@@ -72,6 +73,14 @@ public class Virheenkasittelija {
     public ResponseEntity<Map<String, String>> kasitteleMuutVirheet(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(virhe("Palvelimella tapahtui odottamaton virhe"));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, String>> kasittelePuuttuvaParametri(
+            MissingServletRequestParameterException ex) {
+
+        return ResponseEntity.badRequest()
+                .body(virhe("Pakollinen parametri '" + ex.getParameterName() + "' puuttuu"));
     }
 
     private Map<String, String> virhe(String viesti) {
