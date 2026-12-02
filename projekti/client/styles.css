@@ -60,6 +60,21 @@ main {
   font-weight: bold;
 }
 
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 10px;
+}
+
+th {
+  background: #f2f2f2;
+}
+
 .shop-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
