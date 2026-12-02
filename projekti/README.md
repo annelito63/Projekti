@@ -48,8 +48,22 @@ Käyttötapaus:
     - Jos pakollisia kenttiä ei ole täytetty, tapahtumaa ei tallenneta ja näytetään virheilmoitus
 
 - Ylläpitäjänä haluan määritellä tapahtumalle lipputyypit ja niiden hinnat, jotta myyjä voi myydä oikean tyyppisiä lippuja.
+    - Tapahtumille voi lisätä erilaisia lipputyyppejä
+    - Eri lipputyypeille voidaan määrittää nimi ja hinta
+    - Tyypit koskevat tarkoitettua tapahtumaa
+    - Eri lipputyypit ovat näkyvissä myyntinäkymässä
+
 - Ylläpitäjänä haluan asettaa tapahtumalle myytävien lippujen enimmäismäärän, jotta lippuja ei myydä yli kapasiteetin.
+    - Ylläpitäjä voi määrittää tapahtumalle lippujen enimmäismäärän tapahtumaa luodessaan tai muokatessaan
+    - Järjestelmä tallentaa asetetun enimmäismäärän tapahtuman tietoihin
+    - Järjestelmä seuraa myytyjen lippujen määrää reaaliaikaisesti
+    - Lipun myynti estetään, kun enimmäismäärä on saavutettu
+
 - Ylläpitäjänä haluan nähdä myyntiraportin tapahtumakohtaisesti, jotta voin seurata myynnin etenemistä.
+    - Järjestäjä näkee tapahtumakohtaisen myytyjen lippujen määrän
+    - Järjestäjä näkee myynnin yhteissumman
+    - Tiedot päivittyvät uusien myyntien jälkeen
+    - Myyntitiedot ovat nähtävissä vain valtuutetuille käyttäjille
 
 **Myyjä**
 - Myyjänä haluan valita tapahtuman ja lipputyypin, jotta voin myydä asiakkaalle oikean lipun.
