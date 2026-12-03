@@ -404,13 +404,9 @@ function renderTickets() {
 
     const status = document.createElement("p");
     status.className = "ticket-status";
-    status.setAttribute("role", "status");
-    const useButton = document.createElement("button");
-    useButton.type = "button";
-    useButton.textContent = ticket.kaytetty ? "Lippu käytetty" : "Käytä lippu";
-    useButton.disabled = ticket.kaytetty || !ticket.id;
-    useButton.addEventListener("click", () => useTicket(ticket, useButton, status));
-    card.append(useButton, status);
+    status.textContent = ticket.kaytetty ? "Lippu käytetty" : "Voimassa";
+    card.append(status);
+
     ticketList.append(card);
   }
 }
@@ -434,27 +430,6 @@ async function loadTickets() {
   }
 }
 
-async function useTicket(ticket, button, status) {
-  button.disabled = true;
-  status.classList.remove("is-error");
-  status.textContent = "Merkitään lippua käytetyksi…";
-  try {
-    const usedTicket = await request(`/ticket/${encodeURIComponent(ticket.id)}`, {
-      method: "PATCH",
-      auth: true,
-      body: { kaytetty: true }
-    });
-    if (usedTicket?.kaytetty !== true) {
-      throw new Error("Palvelin ei vahvistanut lipun käyttämistä.");
-    }
-    ticket.kaytetty = true;
-    renderTickets();
-  } catch (error) {
-    status.textContent = error.message;
-    status.classList.add("is-error");
-    button.disabled = false;
-  }
-}
 
 function showTickets() {
   $("#shop-section").hidden = true;
