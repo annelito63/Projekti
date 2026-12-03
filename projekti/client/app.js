@@ -404,7 +404,7 @@ function renderTickets() {
 
     const status = document.createElement("p");
     status.className = "ticket-status";
-    status.textContent = ticket.kaytetty ? "Lippu käytetty" : "Voimassa";
+    status.textContent = ticket.kaytetty ? "Lippu käytetty" : "Käytettävissä";
     card.append(status);
 
     ticketList.append(card);
