@@ -10,6 +10,8 @@ const state = {
   tickets: []
 };
 
+const CHECKER_ROLES = ["OVELLA_TARKASTAVA_HENKILO", "YLLAPITAJA"];
+
 const $ = (selector) => document.querySelector(selector);
 const eventList = $("#event-list");
 const eventSearch = $("#event-search");
@@ -77,7 +79,9 @@ async function request(path, options = {}) {
         : detail || "Tapahtuman lippukapasiteetti ei riitä tilaukseen.");
     }
     if (response.status === 503) throw new Error("Palvelu ei vastaa juuri nyt. Yritä uudelleen.");
-    if (response.status === 404) throw new Error("Tietoa ei löytynyt. Päivitä sivu ja yritä uudelleen.");
+    if (response.status === 404) {
+      throw new Error(options.notFound || "Tietoa ei löytynyt. Päivitä sivu ja yritä uudelleen.");
+    }
     if (response.status >= 500 && path.endsWith("/lipputyypit")) {
       throw new Error("Lipputyyppien haku epäonnistui palvelimella. Päivitä backend-palvelu.");
     }
@@ -279,13 +283,15 @@ async function authenticate(email, password) {
   state.credentials = { email, password };
   try {
     const user = await request("/auth/me", { auth: true });
-    if (!["VERKKOKAUPAN_ASIAKAS", "YLLAPITAJA"].includes(user.rooli)) {
-      throw new Error("Kirjaudu asiakastilillä tai ylläpitäjänä.");
+    if (!["VERKKOKAUPAN_ASIAKAS", "YLLAPITAJA", "OVELLA_TARKASTAVA_HENKILO"].includes(user.rooli)) {
+      throw new Error("Kirjaudu asiakastilillä, ylläpitäjänä tai tarkastajana.");
     }
     state.role = user.rooli;
     $("#admin-panel").hidden = state.role !== "YLLAPITAJA";
     checkoutButton.hidden = state.role !== "VERKKOKAUPAN_ASIAKAS";
     $("#tickets-button").hidden = state.role !== "VERKKOKAUPAN_ASIAKAS";
+    $("#report-button").hidden = state.role !== "YLLAPITAJA";
+    $("#check-button").hidden = !CHECKER_ROLES.includes(state.role);
     $("#account-button").textContent = state.role === "YLLAPITAJA" ? "Kirjaudu ulos (ylläpito)" : "Kirjaudu ulos";
     renderEvent();
   } catch (error) {
@@ -452,13 +458,140 @@ async function useTicket(ticket, button, status) {
 
 function showTickets() {
   $("#shop-section").hidden = true;
+  $("#report-section").hidden = true;
+  $("#check-section").hidden = true;
   $("#tickets-section").hidden = false;
   loadTickets();
 }
 
 function showShop() {
   $("#tickets-section").hidden = true;
+  $("#report-section").hidden = true;
+  $("#check-section").hidden = true;
   $("#shop-section").hidden = false;
+}
+
+function showReport() {
+  if (state.role !== "YLLAPITAJA") return;
+  $("#shop-section").hidden = true;
+  $("#tickets-section").hidden = true;
+  $("#check-section").hidden = true;
+  $("#report-section").hidden = false;
+  loadReport();
+}
+
+function showCheck() {
+  if (!CHECKER_ROLES.includes(state.role)) return;
+  $("#shop-section").hidden = true;
+  $("#tickets-section").hidden = true;
+  $("#report-section").hidden = true;
+  $("#check-section").hidden = false;
+  $("#check-code").focus();
+}
+
+async function loadReport() {
+  const status = $("#report-status");
+  const table = $("#report-table");
+  const body = $("#report-body");
+  status.classList.remove("is-error");
+  status.textContent = "Haetaan raporttia…";
+  table.hidden = true;
+  body.replaceChildren();
+  try {
+    const rows = await request("/raportti", { auth: true });
+    if (!Array.isArray(rows)) throw new Error("Raporttia ei voitu näyttää.");
+    let tickets = 0;
+    let sales = 0;
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td");
+      name.textContent = row.tapahtumaNimi || "Tapahtuma";
+      const sold = document.createElement("td");
+      sold.textContent = row.myydytLiput ?? 0;
+      const money = document.createElement("td");
+      money.textContent = price(row.myyntiEuroina);
+      tr.append(name, sold, money);
+      body.append(tr);
+      tickets += Number(row.myydytLiput) || 0;
+      sales += Number(row.myyntiEuroina) || 0;
+    }
+    $("#report-total-tickets").textContent = tickets;
+    $("#report-total-sales").textContent = price(sales);
+    status.textContent = rows.length ? "" : "Ei tapahtumia raportoitavaksi.";
+    table.hidden = !rows.length;
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add("is-error");
+  }
+}
+
+async function lookupTicket(event) {
+  event.preventDefault();
+  const status = $("#check-status");
+  $("#check-result").replaceChildren();
+  status.classList.remove("is-error");
+  status.textContent = "Haetaan lippua…";
+  try {
+    const code = $("#check-code").value.trim();
+    const ticket = await request(`/ticket/ticket?koodi=${encodeURIComponent(code)}`, {
+      auth: true,
+      notFound: "Lippua ei löytynyt."
+    });
+    status.textContent = "";
+    renderChecked(ticket);
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add("is-error");
+  }
+}
+
+function renderChecked(ticket) {
+  const result = $("#check-result");
+  result.replaceChildren();
+
+  const card = document.createElement("article");
+  card.className = ticket.kaytetty ? "ticket-card is-used" : "ticket-card";
+
+  const heading = document.createElement("h2");
+  heading.textContent = ticket.kaytetty ? "Lippu on jo käytetty" : "Lippu kelpaa";
+
+  const eventName = ticket.tapahtuma?.nimi ?? ticket.tapahtumaid?.nimi;
+  const details = document.createElement("p");
+  details.textContent = [eventName, ticket.lipputyyppi?.nimi, ticket.koodi, price(ticket.hinta)]
+    .filter(Boolean)
+    .join(" · ");
+
+  const message = document.createElement("p");
+  message.setAttribute("role", "status");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = ticket.kaytetty ? "Lippu käytetty" : "Merkitse käytetyksi";
+  button.disabled = ticket.kaytetty;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    message.classList.remove("is-error");
+    message.textContent = "Merkitään lippua käytetyksi…";
+    try {
+      const used = await request(`/ticket/${encodeURIComponent(ticket.id)}`, {
+        method: "PATCH",
+        auth: true,
+        body: { kaytetty: true }
+      });
+      if (used?.kaytetty !== true) {
+        throw new Error("Palvelin ei vahvistanut merkintää.");
+      }
+      ticket.kaytetty = true;
+      renderChecked(ticket);
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add("is-error");
+      button.disabled = false;
+    }
+  });
+
+  card.append(heading, details, button, message);
+  result.append(card);
 }
 
 async function createEvent(event) {
@@ -533,12 +666,24 @@ $("#account-button").addEventListener("click", () => {
   $("#admin-panel").hidden = true;
   checkoutButton.hidden = false;
   $("#tickets-button").hidden = true;
+  $("#report-button").hidden = true;
+  $("#check-button").hidden = true;
+  $("#check-result").replaceChildren();
+  $("#check-status").textContent = "";
+  $("#check-code").value = "";
   $("#account-button").textContent = "Kirjaudu";
   showShop();
   renderEvent();
 });
 $("#tickets-button").addEventListener("click", showTickets);
 $("#back-to-shop").addEventListener("click", showShop);
+$("#report-button").addEventListener("click", showReport);
+$("#report-cta").addEventListener("click", showReport);
+$("#report-refresh").addEventListener("click", loadReport);
+$("#back-from-report").addEventListener("click", showShop);
+$("#check-button").addEventListener("click", showCheck);
+$("#check-form").addEventListener("submit", lookupTicket);
+$("#back-from-check").addEventListener("click", showShop);
 checkoutButton.addEventListener("click", checkout);
 $("#auth-form").addEventListener("submit", submitAuth);
 $("#event-form").addEventListener("submit", createEvent);
